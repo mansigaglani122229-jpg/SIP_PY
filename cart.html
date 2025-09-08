@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart - Pawsome Pet Store</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .cart-container {
+            max-width: 1200px;
+            margin: 100px auto 2rem;
+            padding: 0 1rem;
+        }
+
+        .cart-items {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .cart-item {
+            display: grid;
+            grid-template-columns: 100px 2fr 1fr 1fr 1fr auto;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+
+        .cart-item img {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 5px;
+        }
+
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .quantity-controls button {
+            background: #f0f0f0;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        .quantity-controls span {
+            font-weight: bold;
+        }
+
+        .remove-item {
+            color: #ff6b6b;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        .cart-summary {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            padding: 2rem;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .summary-row.total {
+            font-size: 1.5rem;
+            font-weight: bold;
+            border-top: 2px solid #eee;
+            padding-top: 1rem;
+            margin-top: 1rem;
+        }
+
+        .checkout-button {
+            width: 100%;
+            padding: 1rem;
+            background-color: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .checkout-button:hover {
+            background-color: #ff5252;
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 3rem;
+        }
+
+        .empty-cart i {
+            font-size: 4rem;
+            color: #ccc;
+            margin-bottom: 1rem;
+        }
+
+        .empty-cart p {
+            color: #666;
+            margin-bottom: 2rem;
+        }
+
+        .continue-shopping {
+            display: inline-block;
+            padding: 1rem 2rem;
+            background-color: #ff6b6b;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: background-color 0.3s ease;
+        }
+
+        .continue-shopping:hover {
+            background-color: #ff5252;
+        }
+
+        .checkout-form {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .checkout-form.active {
+            display: flex;
+        }
+
+        .form-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .form-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .form-buttons button {
+            flex: 1;
+            padding: 0.5rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .submit-button {
+            background-color: #ff6b6b;
+            color: white;
+        }
+
+        .cancel-button {
+            background-color: #f0f0f0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header Section -->
+    <header>
+        <nav class="navbar">
+            <div class="logo">
+                <h1>Pawsome Pet Store</h1>
+            </div>
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="index.html#products">Products</a>
+                <a href="index.html#categories">Categories</a>
+                <a href="index.html#about">About</a>
+                <a href="index.html#contact">Contact</a>
+            </div>
+            <div class="nav-icons">
+                <a href="#search"><i class="fas fa-search"></i></a>
+                <a href="cart.html"><i class="fas fa-shopping-cart"></i><span class="cart-count">0</span></a>
+                <a href="#account"><i class="fas fa-user"></i></a>
+            </div>
+        </nav>
+    </header>
+
+    <div class="cart-container">
+        <h2>Shopping Cart</h2>
+        <div id="cart-items" class="cart-items">
+            <!-- Cart items will be dynamically added here -->
+        </div>
+        <div id="cart-summary" class="cart-summary">
+            <!-- Cart summary will be dynamically added here -->
+        </div>
+    </div>
+
+    <!-- Checkout Form -->
+    <div id="checkout-form" class="checkout-form">
+        <div class="form-container">
+            <h3>Checkout Information</h3>
+            <form id="customer-form">
+                <div class="form-group">
+                    <label for="customer-name">Name</label>
+                    <input type="text" id="customer-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="customer-email">Email</label>
+                    <input type="email" id="customer-email" required>
+                </div>
+                <div class="form-group">
+                    <label for="customer-phone">Phone Number</label>
+                    <input type="tel" id="customer-phone" required>
+                </div>
+                <div class="form-buttons">
+                    <button type="submit" class="submit-button">Complete Purchase</button>
+                    <button type="button" class="cancel-button" onclick="closeCheckoutForm()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Get cart from localStorage
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+        // Function to validate and format cart item
+        function validateCartItem(item) {
+            // Ensure all required fields exist with proper defaults
+            return {
+                _id: item._id || item.id || `item-${Date.now()}`,
+                type: item.category === 'Dogs' || item.category === 'Cats' || 
+                      item.category === 'Birds' || item.category === 'Fish' ? 'pet' : 'product',
+                name: item.name || 'Unnamed Item',
+                price: typeof item.price === 'number' ? item.price : 0,
+                quantity: typeof item.quantity === 'number' ? item.quantity : 1,
+                image: item.image || 'https://via.placeholder.com/100',
+                description: item.description || '',
+                category: item.category || 'Other'
+            };
+        }
+
+        // Display cart items
+        function displayCart() {
+            const cartItemsContainer = document.getElementById('cart-items');
+            const cartSummaryContainer = document.getElementById('cart-summary');
+            
+            // Validate all items in cart
+            cart = cart.map(validateCartItem);
+            localStorage.setItem('cart', JSON.stringify(cart));
+            
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = `
+                    <div class="empty-cart">
+                        <i class="fas fa-shopping-cart"></i>
+                        <h3>Your cart is empty</h3>
+                        <p>Looks like you haven't added any items to your cart yet.</p>
+                        <a href="index.html" class="continue-shopping">Continue Shopping</a>
+                    </div>
+                `;
+                cartSummaryContainer.style.display = 'none';
+                return;
+            }
+
+            // Display cart items
+            cartItemsContainer.innerHTML = `
+                <div class="cart-header">
+                    <h3>Items in your cart</h3>
+                </div>
+                ${cart.map((item) => {
+                    return `
+                        <div class="cart-item" data-id="${item._id}" data-type="${item.type}">
+                            <img src="${item.image}" alt="${item.name}">
+                            <div class="item-details">
+                                <h4>${item.name}</h4>
+                                <p>${item.description}</p>
+                            </div>
+                            <div class="quantity-controls">
+                                <button type="button" class="quantity-btn" onclick="updateQuantity('${item._id}', -1)">-</button>
+                                <span class="quantity-display">${item.quantity}</span>
+                                <button type="button" class="quantity-btn" onclick="updateQuantity('${item._id}', 1)">+</button>
+                            </div>
+                            <div class="item-price">₹${(item.price * item.quantity).toLocaleString('en-IN')}</div>
+                            <button type="button" class="remove-item" onclick="removeItem('${item._id}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    `;
+                }).join('')}
+            `;
+
+            // Calculate and display summary
+            const subtotal = cart.reduce((total, item) => total + (item.price * item.quantity), 0);
+            const shipping = subtotal > 4000 ? 0 : 500; // Free shipping over ₹4000
+            const total = subtotal + shipping;
+
+            cartSummaryContainer.innerHTML = `
+                <h3>Order Summary</h3>
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <span>₹${subtotal.toLocaleString('en-IN')}</span>
+                </div>
+                <div class="summary-row">
+                    <span>Shipping</span>
+                    <span>${shipping === 0 ? 'Free' : `₹${shipping.toLocaleString('en-IN')}`}</span>
+                </div>
+                <div class="summary-row total">
+                    <span>Total</span>
+                    <span>₹${total.toLocaleString('en-IN')}</span>
+                </div>
+                <button type="button" class="checkout-button" onclick="openCheckoutForm()">Proceed to Checkout</button>
+            `;
+            cartSummaryContainer.style.display = 'block';
+        }
+
+        // Update item quantity
+        function updateQuantity(id, change) {
+            const item = cart.find(item => item._id === id);
+            if (item) {
+                const newQuantity = item.quantity + change;
+                if (newQuantity < 1) {
+                    removeItem(id);
+                } else {
+                    item.quantity = newQuantity;
+                    localStorage.setItem('cart', JSON.stringify(cart));
+                    displayCart();
+                    updateCartCount();
+                }
+            }
+        }
+
+        // Remove item from cart
+        function removeItem(id) {
+            cart = cart.filter(item => item._id !== id);
+            localStorage.setItem('cart', JSON.stringify(cart));
+            displayCart();
+            updateCartCount();
+        }
+
+        // Update cart count in header
+        function updateCartCount() {
+            const cartCount = document.querySelector('.cart-count');
+            const totalItems = cart.reduce((total, item) => total + item.quantity, 0);
+            cartCount.textContent = totalItems;
+        }
+
+        // Checkout form functions
+        function openCheckoutForm() {
+            if (cart.length === 0) {
+                alert('Your cart is empty. Please add items before checkout.');
+                return;
+            }
+            document.getElementById('checkout-form').classList.add('active');
+        }
+
+        function closeCheckoutForm() {
+            document.getElementById('checkout-form').classList.remove('active');
+        }
+
+        // Handle form submission
+        document.getElementById('customer-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const customerName = document.getElementById('customer-name').value.trim();
+            const customerEmail = document.getElementById('customer-email').value.trim();
+            const customerPhone = document.getElementById('customer-phone').value.trim();
+
+            if (!customerName || !customerEmail || !customerPhone) {
+                alert('Please fill in all required fields.');
+                return;
+            }
+
+            try {
+                // Validate cart items before proceeding
+                const validItems = cart.every(item => {
+                    return item._id && 
+                           item.name && 
+                           typeof item.price === 'number' && 
+                           typeof item.quantity === 'number' &&
+                           item.quantity > 0;
+                });
+
+                if (!validItems) {
+                    throw new Error('Invalid item data in cart. Please try adding items again.');
+                }
+
+                // Calculate total amount
+                const subtotal = cart.reduce((total, item) => total + (item.price * item.quantity), 0);
+                const shipping = subtotal > 4000 ? 0 : 500;
+                const total = subtotal + shipping;
+
+                // Prepare purchase data
+                const purchaseData = {
+                    customer_name: customerName,
+                    email: customerEmail,
+                    phone: customerPhone,
+                    items: cart.map(item => ({
+                        type: 'product',
+                        item_id: item._id,
+                        name: item.name,
+                        price: item.price,
+                        quantity: item.quantity
+                    })),
+                    total_amount: total
+                };
+
+                console.log('Sending purchase data:', JSON.stringify(purchaseData, null, 2));
+
+                // First check if server is accessible
+                try {
+                    const healthCheck = await fetch('http://127.0.0.1:5000/api/health');
+                    if (!healthCheck.ok) {
+                        throw new Error('Server is not responding properly');
+                    }
+                    console.log('Server health check passed');
+                } catch (error) {
+                    console.error('Server health check failed:', error);
+                    throw new Error('Unable to connect to server. Please make sure the server is running.');
+                }
+
+                // Send purchase data to server
+                const response = await fetch('http://127.0.0.1:5000/api/purchases', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    mode: 'cors',
+                    credentials: 'omit',
+                    body: JSON.stringify(purchaseData)
+                });
+
+                console.log('Server response status:', response.status);
+                const responseText = await response.text();
+                console.log('Server response text:', responseText);
+
+                let result;
+                try {
+                    result = JSON.parse(responseText);
+                } catch (e) {
+                    console.error('Error parsing server response:', e);
+                    throw new Error('Invalid response from server');
+                }
+
+                if (!response.ok) {
+                    throw new Error(result.error || `Server error: ${response.status}`);
+                }
+
+                if (result.id) {
+                    // Clear cart and show success message
+                    alert(`Thank you for your purchase! Your order has been recorded. Order ID: ${result.id}`);
+                    cart = [];
+                    localStorage.setItem('cart', JSON.stringify(cart));
+                    displayCart();
+                    updateCartCount();
+                    closeCheckoutForm();
+                } else {
+                    throw new Error('Invalid response from server: No order ID received');
+                }
+            } catch (error) {
+                console.error('Error during checkout:', error);
+                if (error.message.includes('Failed to fetch')) {
+                    alert('Unable to connect to the server. Please make sure the server is running and try again.');
+                } else {
+                    alert(`Error during checkout: ${error.message}. Please try again.`);
+                }
+            }
+        });
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', () => {
+            displayCart();
+            updateCartCount();
+        });
+    </script>
+</body>
+</html> 
